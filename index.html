@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MC3 Streaming Projection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    /* ── Palette ── */
+    :root {
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-light: #dbeafe;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --text-secondary: #64748b;
+      --positive: #22c55e;
+      --negative: #ef4444;
+      --border: #e2e8f0;
+      --border-light: #f1f5f9;
+      --radius: 8px;
+      --nr-color: #93b5f1;
+      --cat-color: #b8a9e0;
+      --lfe-color: #6ee7b7;
+      --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'Space Mono', monospace;
+      --sidebar-width: 340px;
+    }
+
+    /* ── Reset ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Header ── */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      height: 52px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-title {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* ── Buttons ── */
+    .btn {
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      position: relative;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--border-light);
+      border-color: #cbd5e1;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-sm {
+      font-size: 12px;
+      padding: 4px 10px;
+    }
+
+    .btn-icon {
+      padding: 4px 8px;
+      font-size: 14px;
+      line-height: 1;
+      color: var(--text-secondary);
+    }
+
+    .btn-icon:hover {
+      color: var(--negative);
+    }
+
+    .btn-danger-icon:hover {
+      color: var(--negative);
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+
+    /* ── Dropdowns ── */
+    .dropdown-wrapper {
+      position: relative;
+      display: inline-block;
+    }
+
+    .dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      min-width: 200px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      z-index: 200;
+      overflow: hidden;
+    }
+
+    .dropdown.open { display: block; }
+
+    .dropdown-item {
+      display: block;
+      width: 100%;
+      padding: 8px 14px;
+      font-size: 13px;
+      text-align: left;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text);
+      font-family: var(--font-body);
+    }
+
+    .dropdown-item:hover { background: var(--border-light); }
+
+    .dropdown-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 0;
+    }
+
+    .dropdown-empty {
+      padding: 12px 14px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    /* ── Layout ── */
+    .layout {
+      /* No grid — main fills the page, sidebar is fixed */
+    }
+
+    .main {
+      padding: 24px 32px;
+      margin-right: var(--sidebar-width);
+      transition: margin-right 0.3s ease;
+    }
+
+    .layout.sidebar-collapsed .main {
+      margin-right: 0;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 52px;
+      right: 0;
+      width: var(--sidebar-width);
+      height: calc(100vh - 52px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      border-left: 1px solid var(--border);
+      background: var(--surface);
+      padding: 20px;
+      z-index: 50;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    .layout.sidebar-collapsed .sidebar {
+      transform: translateX(100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* ── Projection Name ── */
+    #projection-name {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 20px;
+      padding: 4px 8px;
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      outline: none;
+      cursor: text;
+      transition: border-color 0.15s;
+      line-height: 1.3;
+    }
+
+    #projection-name:hover {
+      border-color: var(--border);
+    }
+
+    #projection-name:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    /* ── Year Tabs ── */
+    .year-tabs {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .year-tab {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 20px;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      cursor: pointer;
+      color: var(--text-secondary);
+      transition: all 0.15s;
+    }
+
+    .year-tab:hover {
+      color: var(--text);
+      background: var(--border-light);
+    }
+
+    .year-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .year-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .year-tab-delete {
+      display: none;
+      font-size: 14px;
+      line-height: 1;
+      color: var(--text-secondary);
+      margin-left: 4px;
+      padding: 0 2px;
+      border-radius: 3px;
+      opacity: 0.5;
+      transition: opacity 0.15s, color 0.15s;
+    }
+
+    .year-tab:hover .year-tab-delete {
+      display: inline;
+    }
+
+    .year-tab-delete:hover {
+      opacity: 1;
+      color: var(--negative);
+    }
+
+    #add-year-btn {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      padding: 8px 14px;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      cursor: pointer;
+      color: var(--text-secondary);
+      transition: color 0.15s;
+    }
+
+    #add-year-btn:hover {
+      color: var(--accent);
+    }
+
+    /* ── Year Content / Roster ── */
+    #year-content {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 28px;
+    }
+
+    .roster-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .roster-title {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    /* ── Tier Group ── */
+    .tier-group {
+      margin-bottom: 12px;
+    }
+
+    .tier-group-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      cursor: pointer;
+      user-select: none;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .tier-group-header:hover { color: var(--text); }
+
+    .tier-group-toggle {
+      font-size: 10px;
+      transition: transform 0.15s;
+      display: inline-block;
+      width: 14px;
+    }
+
+    .tier-group.collapsed .tier-group-toggle {
+      transform: rotate(-90deg);
+    }
+
+    .tier-group.collapsed .tier-group-body {
+      display: none;
+    }
+
+    .tier-group-meta {
+      font-weight: 400;
+      color: var(--text-secondary);
+      font-size: 12px;
+      margin-left: auto;
+    }
+
+    /* ── Artist Row ── */
+    .artist-row {
+      display: grid;
+      grid-template-columns: 1fr 64px 120px 120px 32px;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0 6px 22px;
+      border-bottom: 1px solid var(--border-light);
+      font-size: 13px;
+    }
+
+    .artist-row:last-child { border-bottom: none; }
+
+    .artist-row-header {
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .artist-col-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+    }
+
+    .artist-row input {
+      background: none;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      padding: 3px 6px;
+      font-size: 13px;
+      font-family: var(--font-body);
+      color: var(--text);
+      transition: border-color 0.15s;
+    }
+
+    .artist-row input:hover { border-color: var(--border); }
+    .artist-row input:focus { border-color: var(--accent); outline: none; }
+
+    .artist-row .artist-name { font-weight: 500; }
+
+    .artist-row .artist-tracks {
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+
+    .artist-row .artist-total {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .artist-row .artist-m1 {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .artist-row .artist-delete {
+      text-align: center;
+    }
+
+    /* ── Inline Add Form ── */
+    .add-artist-form {
+      display: none;
+      padding: 12px;
+      margin-top: 12px;
+      background: var(--border-light);
+      border-radius: var(--radius);
+      gap: 8px;
+    }
+
+    .add-artist-form.open { display: flex; flex-wrap: wrap; align-items: end; }
+
+    .add-artist-form .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .add-artist-form label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    /* ── Chart ── */
+    #chart-container {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .chart-title {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .chart-bar-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 12px;
+    }
+
+    .chart-bar-label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      width: 28px;
+      text-align: right;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .chart-bar-track {
+      flex: 1;
+      height: 28px;
+      background: var(--border-light);
+      border-radius: 4px;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .chart-segment-nr {
+      background: var(--nr-color);
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+    .chart-segment-cat {
+      background: var(--cat-color);
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+    .chart-segment-lfe {
+      background: var(--lfe-color);
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+    .chart-bar-total {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      width: 100px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 20px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .chart-legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .chart-legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+    }
+
+    .chart-row {
+      display: flex;
+      align-items: center;
+      padding: 4px 0;
+      gap: 8px;
+    }
+
+    .chart-label {
+      width: 110px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .chart-year {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .chart-range {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .chart-bar-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      min-height: 24px;
+    }
+
+    .chart-bar-seg {
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .chart-total {
+      width: 70px;
+      flex-shrink: 0;
+      text-align: right;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chart-stats {
+      display: flex;
+      flex-shrink: 0;
+      gap: 0;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chart-stat-nr {
+      width: 68px;
+      text-align: right;
+      color: #6b8fd4;
+      padding-right: 8px;
+    }
+
+    .chart-stat-cat {
+      width: 68px;
+      text-align: right;
+      color: #9b8ec4;
+      padding-right: 8px;
+    }
+
+    .chart-stat-total {
+      width: 68px;
+      text-align: right;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Bar segment tooltip */
+    .chart-bar-seg {
+      position: relative;
+      cursor: default;
+    }
+
+    .chart-bar-seg:hover {
+      filter: brightness(0.92);
+    }
+
+    .chart-bar-seg[data-tooltip]:hover::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      white-space: nowrap;
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    .chart-bar-seg[data-tooltip]:hover::before {
+      content: '';
+      position: absolute;
+      bottom: calc(100% + 2px);
+      left: 50%;
+      transform: translateX(-50%);
+      border: 4px solid transparent;
+      border-top-color: var(--text);
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    /* ── Grand Stats (below chart) ── */
+    .grand-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    .grand-stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: center;
+    }
+
+    .grand-stat-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .grand-stat-value {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .grand-stat-box.total {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+
+    .grand-stat-box.total .grand-stat-value {
+      color: var(--accent);
+    }
+
+    /* ── Sidebar Sections ── */
+    .sidebar-section {
+      margin-bottom: 24px;
+    }
+
+    .sidebar-section-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ── Form inputs ── */
+    .form-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .form-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .form-input {
+      width: 100px;
+      padding: 5px 8px;
+      font-size: 13px;
+      font-family: var(--font-mono);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
+      text-align: right;
+      transition: border-color 0.15s;
+    }
+
+    .form-input:focus {
+      border-color: var(--accent);
+      outline: none;
+      box-shadow: 0 0 0 2px var(--accent-light);
+    }
+
+    .form-input-wide {
+      width: 130px;
+    }
+
+    /* ── Tier Cards ── */
+    .tier-card {
+      background: var(--border-light);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 8px;
+      position: relative;
+    }
+
+    .tier-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .tier-card-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      background: none;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-family: var(--font-body);
+      transition: border-color 0.15s;
+    }
+
+    .tier-card-name:hover { border-color: var(--border); }
+    .tier-card-name:focus { border-color: var(--accent); outline: none; }
+
+    .tier-card-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .tier-card-field label {
+      display: block;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+    }
+
+    .tier-card-field input {
+      width: 100%;
+      padding: 4px 6px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--surface);
+      color: var(--text);
+      text-align: right;
+    }
+
+    .tier-card-field input:focus {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    /* ── LFE ── */
+    .lfe-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .lfe-toggle input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .lfe-toggle label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    /* ── Summary (sidebar bottom) ── */
+    .summary-card {
+      background: var(--border-light);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .summary-card.total-card {
+      background: var(--accent-light);
+      border: 1px solid var(--accent);
+    }
+
+    .summary-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+    }
+
+    .summary-value {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .total-card .summary-value {
+      color: var(--accent);
+    }
+
+    /* ── Checkbox row ── */
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .checkbox-row label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    /* ── Select ── */
+    .form-select {
+      padding: 5px 8px;
+      font-size: 13px;
+      font-family: var(--font-body);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .form-select:focus {
+      border-color: var(--accent);
+      outline: none;
+      box-shadow: 0 0 0 2px var(--accent-light);
+    }
+
+    /* ── Month input ── */
+    input[type="month"] {
+      padding: 5px 8px;
+      font-size: 13px;
+      font-family: var(--font-mono);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    input[type="month"]:focus {
+      border-color: var(--accent);
+      outline: none;
+      box-shadow: 0 0 0 2px var(--accent-light);
+    }
+
+    /* ── Scrollbar ── */
+    .sidebar::-webkit-scrollbar { width: 6px; }
+    .sidebar::-webkit-scrollbar-track { background: transparent; }
+    .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    .sidebar::-webkit-scrollbar-thumb:hover { background: #cbd5e1; }
+
+    /* ── Utilities ── */
+    .text-secondary { color: var(--text-secondary); }
+    .text-mono { font-family: var(--font-mono); }
+    .text-xs { font-size: 12px; }
+    .mt-4 { margin-top: 4px; }
+    .mb-8 { margin-bottom: 8px; }
+    .gap-8 { gap: 8px; }
+
+    /* ── Responsive guard ── */
+    @media (max-width: 1199px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: static;
+        height: auto;
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══ Header ═══ -->
+  <header class="header">
+    <div class="header-title">MC3 Streaming Projection</div>
+    <div class="header-actions">
+      <button id="btn-toggle-sidebar" class="btn" title="Toggle config panel" style="font-size:15px;padding:6px 10px;">&#9881;</button>
+      <button id="btn-new" class="btn btn-primary">New</button>
+
+      <div class="dropdown-wrapper">
+        <button id="btn-load" class="btn">Load <span style="font-size:10px;">&#9662;</span></button>
+        <div id="load-dropdown" class="dropdown">
+          <div class="dropdown-empty">No saved projections</div>
+        </div>
+      </div>
+
+      <div class="dropdown-wrapper">
+        <button id="btn-export" class="btn">Export <span style="font-size:10px;">&#9662;</span></button>
+        <div id="export-dropdown" class="dropdown">
+          <button class="dropdown-item" data-export="html">HTML Report</button>
+          <button class="dropdown-item" data-export="xlsx">XLSX</button>
+          <button class="dropdown-item" data-export="json">JSON</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══ Layout ═══ -->
+  <div class="layout">
+
+    <!-- ── Main ── -->
+    <main class="main">
+
+      <!-- Projection Name -->
+      <h2 id="projection-name" contenteditable="true" spellcheck="false">MC3 Projection v1</h2>
+
+      <!-- Year Tabs -->
+      <div id="year-tabs" class="year-tabs">
+        <button class="year-tab active" data-year="1">Y1</button>
+        <button id="add-year-btn">+</button>
+      </div>
+
+      <!-- Grand Stats -->
+      <div class="grand-stats">
+        <div class="grand-stat-box">
+          <div class="grand-stat-label">Grand NR</div>
+          <div class="grand-stat-value" id="grand-nr">0</div>
+        </div>
+        <div class="grand-stat-box">
+          <div class="grand-stat-label">Grand Cat</div>
+          <div class="grand-stat-value" id="grand-cat">0</div>
+        </div>
+        <div class="grand-stat-box total">
+          <div class="grand-stat-label">Grand Total</div>
+          <div class="grand-stat-value" id="grand-total">0</div>
+        </div>
+      </div>
+
+      <!-- Chart -->
+      <div id="chart-container">
+        <div class="chart-title">Projection Overview</div>
+        <div id="chart-bars">
+          <!-- Rendered by JS -->
+        </div>
+        <div class="chart-legend">
+          <div class="chart-legend-item">
+            <div class="chart-legend-swatch" style="background:var(--nr-color);"></div>
+            New Releases (NR)
+          </div>
+          <div class="chart-legend-item">
+            <div class="chart-legend-swatch" style="background:var(--cat-color);"></div>
+            Catalogue (Cat)
+          </div>
+          <div class="chart-legend-item">
+            <div class="chart-legend-swatch" style="background:var(--lfe-color);"></div>
+            LFE
+          </div>
+        </div>
+      </div>
+
+      <!-- Year Content (roster) -->
+      <div id="year-content">
+        <div class="roster-header">
+          <span class="roster-title" id="roster-label">Y1 Roster &middot; 0 tracks</span>
+          <button id="add-artist-btn" class="btn btn-sm btn-primary">+ Add Artist</button>
+        </div>
+
+        <div id="roster-container">
+          <!-- Tier groups rendered by JS -->
+        </div>
+
+        <!-- Inline add form -->
+        <div id="add-artist-form" class="add-artist-form">
+          <div class="form-group">
+            <label>Tier</label>
+            <select id="add-artist-tier" class="form-select"></select>
+          </div>
+          <div class="form-group">
+            <label>Name</label>
+            <input type="text" id="add-artist-name" class="form-input form-input-wide" placeholder="Artist name" style="text-align:left;">
+          </div>
+          <div class="form-group">
+            <label>Tracks</label>
+            <input type="number" id="add-artist-tracks" class="form-input" min="1" value="12">
+          </div>
+          <div class="form-group">
+            <label>Y1 Total</label>
+            <input type="text" id="add-artist-total" class="form-input form-input-wide" min="0" value="0">
+          </div>
+          <div class="form-group">
+            <label>M1</label>
+            <input type="text" id="add-artist-m1" class="form-input form-input-wide" min="0" value="0">
+          </div>
+          <div style="display:flex;gap:6px;align-items:end;">
+            <button id="add-artist-confirm" class="btn btn-sm btn-primary">Add</button>
+            <button id="add-artist-cancel" class="btn btn-sm">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- ── Sidebar ── -->
+    <aside class="sidebar">
+
+      <!-- Model -->
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Model</div>
+        <div class="form-row">
+          <span class="form-label">Multiplier</span>
+          <input type="number" id="config-multiplier" class="form-input" step="0.1" value="1.0">
+        </div>
+        <div class="form-row">
+          <span class="form-label">Y2 Decay</span>
+          <input type="number" id="config-decay-y2" class="form-input" step="0.01" value="0.50">
+        </div>
+        <div class="form-row">
+          <span class="form-label">Annual Decay</span>
+          <input type="number" id="config-decay-annual" class="form-input" step="0.01" value="0.70">
+        </div>
+        <div class="form-row">
+          <span class="form-label">Lifecycle Years</span>
+          <input type="number" id="config-lifecycle" class="form-input" step="1" min="1" value="5">
+        </div>
+      </div>
+
+      <!-- Tiers -->
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Tiers</div>
+        <div id="tiers-container">
+          <!-- Tier cards rendered by JS -->
+        </div>
+        <button id="add-tier-btn" class="btn btn-sm" style="width:100%;justify-content:center;margin-top:8px;">+ Add Tier</button>
+      </div>
+
+      <!-- LFE Catalogue -->
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">LFE Catalogue</div>
+        <div class="checkbox-row">
+          <input type="checkbox" id="lfe-enabled">
+          <label for="lfe-enabled">Enabled</label>
+        </div>
+        <div class="form-row">
+          <span class="form-label">Masters</span>
+          <input type="number" id="lfe-masters" class="form-input" min="0" value="0">
+        </div>
+        <div class="form-row">
+          <span class="form-label">Y1 Total</span>
+          <input type="number" id="lfe-y1-total" class="form-input form-input-wide" min="0" value="0">
+        </div>
+        <div class="form-row">
+          <span class="form-label">Decay</span>
+          <input type="number" id="lfe-decay" class="form-input" step="0.01" value="0.85">
+        </div>
+        <div class="form-row">
+          <span class="form-label">Start</span>
+          <input type="month" id="lfe-start" class="form-input form-input-wide" value="2026-01">
+        </div>
+      </div>
+
+      <!-- Summary -->
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Summary</div>
+        <div class="summary-card">
+          <div class="summary-label">Grand NR</div>
+          <div class="summary-value" id="sidebar-grand-nr">0</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">Grand Cat</div>
+          <div class="summary-value" id="sidebar-grand-cat">0</div>
+        </div>
+        <div class="summary-card total-card">
+          <div class="summary-label">Grand Total</div>
+          <div class="summary-value" id="sidebar-grand-total">0</div>
+        </div>
+      </div>
+
+    </aside>
+  </div>
+
+  <!-- ═══ Scripts ═══ -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="engine.js"></script>
+  <script src="chart.js"></script>
+  <script src="export.js"></script>
+  <script src="dashboard.js"></script>
+
+</body>
+</html>
