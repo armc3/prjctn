@@ -994,6 +994,22 @@
 </head>
 <body>
 
+  <!-- ═══ Lock Screen ═══ -->
+  <div id="lock-screen" style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--bg);">
+    <div style="text-align:center;max-width:340px;width:100%;">
+      <div style="font-family:var(--font-mono);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-secondary);margin-bottom:24px;">MC3 Streaming Projection</div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:32px 28px;">
+        <div style="font-size:15px;font-weight:600;margin-bottom:16px;color:var(--text);">Enter password to continue</div>
+        <input type="password" id="lock-password" placeholder="Password" style="width:100%;padding:10px 14px;font-size:14px;font-family:var(--font-body);border:1px solid var(--border);border-radius:6px;outline:none;margin-bottom:12px;box-sizing:border-box;" autocomplete="off">
+        <button id="lock-submit" style="width:100%;padding:10px;font-size:14px;font-weight:600;font-family:var(--font-body);background:var(--accent);color:#fff;border:none;border-radius:6px;cursor:pointer;">Unlock</button>
+        <div id="lock-error" style="color:var(--negative);font-size:13px;margin-top:10px;display:none;">Incorrect password</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ App (hidden until authenticated) ═══ -->
+  <div id="app-wrapper" style="display:none;">
+
   <!-- ═══ Header ═══ -->
   <header class="header">
     <div class="header-title">MC3 Streaming Projection</div>
@@ -1192,8 +1208,11 @@
     </aside>
   </div>
 
+  </div><!-- /app-wrapper -->
+
   <!-- ═══ Scripts ═══ -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="auth.js"></script>
   <script src="engine.js"></script>
   <script src="chart.js"></script>
   <script src="export.js"></script>

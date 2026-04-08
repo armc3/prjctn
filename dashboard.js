@@ -53,254 +53,11 @@
   }
 
   // =========================================================================
-  // Default Projection
+  // Default Projection (decrypted from data.enc at runtime)
   // =========================================================================
 
-  var DEFAULT_PROJECTION = {
-    id: "mc3_default",
-    name: "MC3 Projection v2",
-    config: {
-      multiplier: 5.5,
-      decay_y2: 0.50,
-      decay_annual: 0.95,
-      lifecycle_years: 11,
-      mc3_year_1_start: 2025,
-      tiers: [
-        { name: "Large", m1_min: 1000000, default_m1: 1454545, default_tracks: 10 },
-        { name: "Medium", m1_min: 300000, default_m1: 454545, default_tracks: 12 },
-        { name: "Small", m1_min: 150000, default_m1: 227273, default_tracks: 12 },
-        { name: "X-Small", m1_min: 0, default_m1: 90909, default_tracks: 10 }
-      ],
-      lfe: { enabled: true, masters: 300, y1_total: 100000000, decay: 0.95, start_year: 2026, start_month: 7 }
-    },
-    years: {
-      "1": { artists: [
-        { name: "DJ Gigola", tier: "X-Small", tracks: [
-          { m1: 7000, release_month: "2025-04" },
-          { m1: 66900, release_month: "2025-04" }
-        ]},
-        { name: "Marlon Hoffstadt", tier: "Large", tracks: [
-          { m1: 299000, release_month: "2025-05" },
-          { m1: 828500, release_month: "2025-05" },
-          { m1: 684000, release_month: "2025-07" },
-          { m1: 124900, release_month: "2025-07" },
-          { m1: 186900, release_month: "2025-07" },
-          { m1: 108600, release_month: "2025-07" },
-          { m1: 163700, release_month: "2025-07" },
-          { m1: 4520000, release_month: "2025-08" },
-          { m1: 37100, release_month: "2025-10" },
-          { m1: 58200, release_month: "2025-10" },
-          { m1: 445400, release_month: "2025-10" },
-          { m1: 171900, release_month: "2025-11" }
-        ]},
-        { name: "ALCATRAZ", tier: "X-Small", tracks: [
-          { m1: 86700, release_month: "2025-06" },
-          { m1: 37200, release_month: "2025-08" }
-        ]},
-        { name: "Clara Kimera, notinbed", tier: "X-Small", tracks: [
-          { m1: 128100, release_month: "2025-06" },
-          { m1: 25800, release_month: "2025-07" },
-          { m1: 20800, release_month: "2025-08" },
-          { m1: 65700, release_month: "2025-08" }
-        ]},
-        { name: "MCR-T, HorsegiirL", tier: "Large", tracks: [
-          { m1: 1680000, release_month: "2025-07" }
-        ]},
-        { name: "ATRIP", tier: "X-Small", tracks: [
-          { m1: 49100, release_month: "2025-08" }
-        ]},
-        { name: "MCR-T, Six Sex", tier: "Small", tracks: [
-          { m1: 252900, release_month: "2025-08" },
-          { m1: 410900, release_month: "2025-09" },
-          { m1: 446100, release_month: "2025-09" }
-        ]},
-        { name: "X CLUB.", tier: "Medium", tracks: [
-          { m1: 328000, release_month: "2025-09" },
-          { m1: 174200, release_month: "2025-10" }
-        ]},
-        { name: "Pegassi", tier: "Small", tracks: [
-          { m1: 278300, release_month: "2025-10" }
-        ]},
-        { name: "Ecco2k", tier: "X-Small", tracks: [
-          { m1: 108400, release_month: "2025-11" },
-          { m1: 66500, release_month: "2025-11" },
-          { m1: 39100, release_month: "2025-11" },
-          { m1: 28800, release_month: "2025-11" },
-          { m1: 20900, release_month: "2025-11" }
-        ]},
-        { name: "Povoa", tier: "X-Small", tracks: [
-          { m1: 16000, release_month: "2025-11" },
-          { m1: 5200, release_month: "2026-01" }
-        ]},
-        { name: "The Twins", tier: "X-Small", tracks: [
-          { m1: 78, release_month: "2025-11" },
-          { m1: 526, release_month: "2025-11" },
-          { m1: 289, release_month: "2025-11" },
-          { m1: 4000, release_month: "2025-11" },
-          { m1: 1100, release_month: "2025-11" },
-          { m1: 11200, release_month: "2025-11" },
-          { m1: 340, release_month: "2025-12" },
-          { m1: 481, release_month: "2025-12" },
-          { m1: 523, release_month: "2025-12" },
-          { m1: 5800, release_month: "2025-12" },
-          { m1: 680, release_month: "2025-12" },
-          { m1: 2400, release_month: "2025-12" }
-        ]}
-      ]},
-      "2": { artists: [
-        { name: "The Twins", tier: "Small", tracks: [
-          { m1: 200000, release_month: "2026-04" },
-          { m1: 200000, release_month: "2026-04" },
-          { m1: 200000, release_month: "2026-04" },
-          { m1: 200000, release_month: "2026-04" },
-          { m1: 200000, release_month: "2026-04" }
-        ]},
-        { name: "Marlon Hoffstadt", tier: "Large", tracks: [
-          { m1: 2318182, release_month: "2026-04" },
-          { m1: 2318182, release_month: "2026-07" },
-          { m1: 272727, release_month: "2026-08" },
-          { m1: 272727, release_month: "2026-08" },
-          { m1: 272727, release_month: "2026-08" },
-          { m1: 272727, release_month: "2026-08" },
-          { m1: 272727, release_month: "2026-08" },
-          { m1: 272727, release_month: "2026-08" },
-          { m1: 2318182, release_month: "2026-10" },
-          { m1: 2318182, release_month: "2026-12" }
-        ]},
-        { name: "Ecco2k", tier: "Medium", track_count: 14, m1: 389610 },
-        { name: "MC3 Project", tier: "X-Small", tracks: [
-          { m1: 100000, release_month: "2026-05" },
-          { m1: 100000, release_month: "2026-05" },
-          { m1: 100000, release_month: "2026-07" },
-          { m1: 100000, release_month: "2026-07" },
-          { m1: 100000, release_month: "2026-08" },
-          { m1: 100000, release_month: "2026-08" },
-          { m1: 100000, release_month: "2026-10" },
-          { m1: 100000, release_month: "2026-10" },
-          { m1: 100000, release_month: "2026-10" },
-          { m1: 100000, release_month: "2026-10" },
-          { m1: 100000, release_month: "2026-11" },
-          { m1: 100000, release_month: "2026-11" },
-          { m1: 100000, release_month: "2026-11" },
-          { m1: 100000, release_month: "2026-11" },
-          { m1: 100000, release_month: "2027-01" },
-          { m1: 100000, release_month: "2027-01" },
-          { m1: 100000, release_month: "2027-02" },
-          { m1: 100000, release_month: "2027-02" },
-          { m1: 100000, release_month: "2027-03" },
-          { m1: 100000, release_month: "2027-03" }
-        ]},
-        { name: "LFE Project", tier: "Small", tracks: [
-          { m1: 200000, release_month: "2026-05" },
-          { m1: 200000, release_month: "2026-05" },
-          { m1: 200000, release_month: "2026-06" },
-          { m1: 200000, release_month: "2026-06" },
-          { m1: 200000, release_month: "2026-07" },
-          { m1: 200000, release_month: "2026-07" },
-          { m1: 200000, release_month: "2026-08" },
-          { m1: 200000, release_month: "2026-08" },
-          { m1: 200000, release_month: "2026-09" },
-          { m1: 200000, release_month: "2026-09" },
-          { m1: 200000, release_month: "2026-10" },
-          { m1: 200000, release_month: "2026-10" },
-          { m1: 200000, release_month: "2026-11" },
-          { m1: 200000, release_month: "2026-11" },
-          { m1: 200000, release_month: "2026-12" },
-          { m1: 200000, release_month: "2026-12" },
-          { m1: 200000, release_month: "2027-02" },
-          { m1: 200000, release_month: "2027-02" },
-          { m1: 200000, release_month: "2027-03" },
-          { m1: 200000, release_month: "2027-03" }
-        ]},
-        { name: "Hamdi", tier: "X-Small", track_count: 10, m1: 100000 },
-        { name: "DJ Gigola", tier: "X-Small", track_count: 12, m1: 83334 },
-        { name: "Brutalismus 3000", tier: "Small", track_count: 12, m1: 227273 },
-        { name: "Southstar", tier: "Small", track_count: 12, m1: 227273 },
-        { name: "MCR-T", tier: "Small", track_count: 10, m1: 272727 }
-      ]},
-      "3": { artists: [
-        { name: "Large Artist 1", tier: "Large", track_count: 10, m1: 1454545 },
-        { name: "Medium Artist 1", tier: "Medium", track_count: 12, m1: 454545 },
-        { name: "Medium Artist 2", tier: "Medium", track_count: 12, m1: 454545 },
-        { name: "Medium Artist 3", tier: "Medium", track_count: 12, m1: 454545 },
-        { name: "Small Artist 1", tier: "Small", track_count: 12, m1: 227273 },
-        { name: "Small Artist 2", tier: "Small", track_count: 12, m1: 227273 },
-        { name: "Small Artist 3", tier: "Small", track_count: 12, m1: 227273 },
-        { name: "Small Artist 4", tier: "Small", track_count: 12, m1: 227273 },
-        { name: "X-Small Artist 1", tier: "X-Small", track_count: 10, m1: 90909 },
-        { name: "X-Small Artist 2", tier: "X-Small", track_count: 10, m1: 90909 },
-        { name: "X-Small Artist 3", tier: "X-Small", track_count: 10, m1: 90909 },
-        { name: "X-Small Artist 4", tier: "X-Small", track_count: 10, m1: 90909 },
-        { name: "X-Small Artist 5", tier: "X-Small", track_count: 10, m1: 90909 },
-        { name: "X-Small Artist 6", tier: "X-Small", track_count: 10, m1: 90909 },
-        { name: "X-Small Artist 7", tier: "X-Small", track_count: 10, m1: 90909 },
-        { name: "X-Small Artist 8", tier: "X-Small", track_count: 10, m1: 90909 }
-      ]},
-      "4": { artists: [
-        { name: "Large Artist 1", tier: "Large", track_count: 10, m1: 1454545 },
-        { name: "Medium Artist 1", tier: "Medium", track_count: 12, m1: 467532 },
-        { name: "Medium Artist 2", tier: "Medium", track_count: 12, m1: 467532 },
-        { name: "Medium Artist 3", tier: "Medium", track_count: 11, m1: 467532 },
-        { name: "Medium Artist 4", tier: "Medium", track_count: 12, m1: 467532 },
-        { name: "Small Artist 1", tier: "Small", track_count: 12, m1: 227273 },
-        { name: "Small Artist 2", tier: "Small", track_count: 12, m1: 227273 },
-        { name: "Small Artist 3", tier: "Small", track_count: 12, m1: 227273 },
-        { name: "Small Artist 4", tier: "Small", track_count: 12, m1: 227273 },
-        { name: "X-Small Artist 1", tier: "X-Small", track_count: 10, m1: 90909 },
-        { name: "X-Small Artist 2", tier: "X-Small", track_count: 10, m1: 90909 },
-        { name: "X-Small Artist 3", tier: "X-Small", track_count: 10, m1: 90909 },
-        { name: "X-Small Artist 4", tier: "X-Small", track_count: 10, m1: 90909 },
-        { name: "X-Small Artist 5", tier: "X-Small", track_count: 10, m1: 90909 },
-        { name: "X-Small Artist 6", tier: "X-Small", track_count: 10, m1: 90909 },
-        { name: "X-Small Artist 7", tier: "X-Small", track_count: 10, m1: 90909 },
-        { name: "X-Small Artist 8", tier: "X-Small", track_count: 10, m1: 90909 }
-      ]},
-      "5": { artists: [
-        { name: "Large Artist 1", tier: "Large", track_count: 10, m1: 1454545 },
-        { name: "Large Artist 2", tier: "Large", track_count: 10, m1: 1454545 },
-        { name: "Medium Artist 1", tier: "Medium", track_count: 13, m1: 436364 },
-        { name: "Medium Artist 2", tier: "Medium", track_count: 13, m1: 436364 },
-        { name: "Medium Artist 3", tier: "Medium", track_count: 12, m1: 436364 },
-        { name: "Medium Artist 4", tier: "Medium", track_count: 12, m1: 436364 },
-        { name: "Small Artist 1", tier: "Small", track_count: 13, m1: 218182 },
-        { name: "Small Artist 2", tier: "Small", track_count: 13, m1: 218182 },
-        { name: "Small Artist 3", tier: "Small", track_count: 12, m1: 218182 },
-        { name: "Small Artist 4", tier: "Small", track_count: 12, m1: 218182 },
-        { name: "X-Small Artist 1", tier: "X-Small", track_count: 10, m1: 90909 },
-        { name: "X-Small Artist 2", tier: "X-Small", track_count: 10, m1: 90909 },
-        { name: "X-Small Artist 3", tier: "X-Small", track_count: 10, m1: 90909 },
-        { name: "X-Small Artist 4", tier: "X-Small", track_count: 10, m1: 90909 },
-        { name: "X-Small Artist 5", tier: "X-Small", track_count: 10, m1: 90909 },
-        { name: "X-Small Artist 6", tier: "X-Small", track_count: 10, m1: 90909 },
-        { name: "X-Small Artist 7", tier: "X-Small", track_count: 10, m1: 90909 },
-        { name: "X-Small Artist 8", tier: "X-Small", track_count: 10, m1: 90909 },
-        { name: "X-Small Artist 9", tier: "X-Small", track_count: 10, m1: 90909 },
-        { name: "X-Small Artist 10", tier: "X-Small", track_count: 10, m1: 90909 }
-      ]},
-      "6": { artists: [
-        { name: "Large Artist 1", tier: "Large", track_count: 10, m1: 1454545 },
-        { name: "Large Artist 2", tier: "Large", track_count: 10, m1: 1454545 },
-        { name: "Medium Artist 1", tier: "Medium", track_count: 13, m1: 436364 },
-        { name: "Medium Artist 2", tier: "Medium", track_count: 13, m1: 436364 },
-        { name: "Medium Artist 3", tier: "Medium", track_count: 12, m1: 436364 },
-        { name: "Medium Artist 4", tier: "Medium", track_count: 12, m1: 436364 },
-        { name: "Small Artist 1", tier: "Small", track_count: 13, m1: 218182 },
-        { name: "Small Artist 2", tier: "Small", track_count: 13, m1: 218182 },
-        { name: "Small Artist 3", tier: "Small", track_count: 12, m1: 218182 },
-        { name: "Small Artist 4", tier: "Small", track_count: 12, m1: 218182 },
-        { name: "X-Small Artist 1", tier: "X-Small", track_count: 10, m1: 90909 },
-        { name: "X-Small Artist 2", tier: "X-Small", track_count: 10, m1: 90909 },
-        { name: "X-Small Artist 3", tier: "X-Small", track_count: 10, m1: 90909 },
-        { name: "X-Small Artist 4", tier: "X-Small", track_count: 10, m1: 90909 },
-        { name: "X-Small Artist 5", tier: "X-Small", track_count: 10, m1: 90909 },
-        { name: "X-Small Artist 6", tier: "X-Small", track_count: 10, m1: 90909 },
-        { name: "X-Small Artist 7", tier: "X-Small", track_count: 10, m1: 90909 },
-        { name: "X-Small Artist 8", tier: "X-Small", track_count: 10, m1: 90909 },
-        { name: "X-Small Artist 9", tier: "X-Small", track_count: 10, m1: 90909 },
-        { name: "X-Small Artist 10", tier: "X-Small", track_count: 10, m1: 90909 }
-      ]}
-    }
-  };
+  var DEFAULT_PROJECTION = null;
+
 
   // =========================================================================
   // Helpers
@@ -1144,13 +901,15 @@
   // Init
   // =========================================================================
 
-  function init() {
+  function initApp(projection) {
     cacheDom();
 
-    // Load or default
+    // Load from storage or use provided projection
     var saved = loadFromStorage();
     if (saved && saved.config && saved.years) {
       state.projection = saved;
+    } else if (projection) {
+      state.projection = deepClone(projection);
     } else {
       state.projection = deepClone(DEFAULT_PROJECTION);
     }
@@ -1173,6 +932,69 @@
 
     // Render everything
     renderAll();
+  }
+
+  function init() {
+    // If already authenticated (session), go straight to app
+    if (MC3Auth.isAuthenticated()) {
+      var saved = loadFromStorage();
+      if (saved && saved.config && saved.years) {
+        MC3Auth.unlock();
+        initApp(null);
+        return;
+      }
+    }
+
+    // Show lock screen
+    MC3Auth.showLockScreen();
+
+    // Handle unlock
+    var submitBtn = document.getElementById('lock-submit');
+    var passwordInput = document.getElementById('lock-password');
+    var errorMsg = document.getElementById('lock-error');
+
+    function attemptUnlock() {
+      var password = passwordInput.value;
+      if (!password) return;
+
+      errorMsg.style.display = 'none';
+      submitBtn.textContent = 'Unlocking...';
+      submitBtn.disabled = true;
+
+      // Fetch encrypted data and decrypt
+      fetch('data.enc')
+        .then(function (res) { return res.text(); })
+        .then(function (encData) {
+          return MC3Auth.decrypt(encData.trim(), password);
+        })
+        .then(function (decrypted) {
+          // decrypted is the JS object literal string — evaluate it
+          var projection;
+          try {
+            // Wrap in parens to evaluate as expression
+            projection = (new Function('return ' + decrypted))();
+          } catch (e) {
+            throw new Error('Parse error');
+          }
+          // Success — unlock and init
+          MC3Auth.unlock();
+          // Store decrypted default for "New" button
+          DEFAULT_PROJECTION = projection;
+          initApp(projection);
+        })
+        .catch(function (err) {
+          errorMsg.style.display = 'block';
+          submitBtn.textContent = 'Unlock';
+          submitBtn.disabled = false;
+          passwordInput.value = '';
+          passwordInput.focus();
+        });
+    }
+
+    submitBtn.addEventListener('click', attemptUnlock);
+    passwordInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') attemptUnlock();
+    });
   }
 
   document.addEventListener('DOMContentLoaded', init);
